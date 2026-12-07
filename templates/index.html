@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaushal Bot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="avatar">KB</div>
+      <div><h1>Kaushal Bot</h1><p><span class="dot"></span> Online · Python Chatbot</p></div>
+    </header>
+    <section id="chat" class="chat-area" aria-live="polite">
+      <div class="message bot">Hello! I'm Kaushal Bot. Ask me something, or type <b>help</b>.</div>
+    </section>
+    <form id="chat-form" class="composer">
+      <input id="message-input" type="text" placeholder="Type your message..." autocomplete="off" required>
+      <button type="submit">Send</button>
+    </form>
+    <footer>Student Project · Built with Python and Flask</footer>
+  </main>
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message-input");
+    const chat = document.getElementById("chat");
+
+    function addMessage(text, who) {
+      const item = document.createElement("div");
+      item.className = "message " + who;
+      item.textContent = text;
+      chat.appendChild(item);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      addMessage(message, "user");
+      input.value = "";
+      input.focus();
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({message})
+        });
+        const data = await response.json();
+        addMessage(data.reply || "Something went wrong.", "bot");
+      } catch (error) {
+        addMessage("Could not connect to the server. Please restart the app.", "bot");
+      }
+    });
+  </script>
+</body>
+</html>
